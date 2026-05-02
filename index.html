@@ -6,136 +6,108 @@
 <title>MANEB Papers</title>
 
 <style>
-* { box-sizing: border-box; }
-
 body {
   margin: 0;
-  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: Arial, sans-serif;
   background: #f5f6f8;
-  color: #222;
 }
 
-/* Search */
+/* Search bar */
 .searchBox {
+  padding: 12px;
   position: sticky;
   top: 0;
-  z-index: 10;
   background: #f5f6f8;
-  padding: 12px;
 }
 
 .searchBox input {
   width: 100%;
-  padding: 14px;
-  border-radius: 12px;
+  padding: 12px;
+  border-radius: 10px;
   border: 1px solid #ddd;
-  font-size: 15px;
+  outline: none;
+  font-size: 14px;
+  transition: 0.3s;
 }
 
-/* Layout */
+.searchBox input:focus {
+  border-color: #007bff;
+}
+
+/* Container */
 .container {
-  max-width: 800px;
-  margin: auto;
   padding: 10px;
 }
 
 /* Card */
 .card {
-  background: #fff;
-  border-radius: 14px;
-  margin-bottom: 12px;
-  padding: 16px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  padding: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: 0.3s ease;
 }
 
-/* Top */
+/* Top row */
 .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  cursor: pointer;
 }
 
+/* Title */
 .title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 
+/* Arrow (DOWN) */
 .arrow {
-  transition: 0.3s;
+  font-size: 14px;
+  transition: transform 0.3s ease;
 }
 
+/* Rotate arrow when active */
 .card.active .arrow {
   transform: rotate(180deg);
 }
 
-/* Expand */
+/* Extra content */
 .extra {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: 0.35s;
+  transition: all 0.35s ease;
+  font-size: 13px;
+  color: #444;
 }
 
+/* Expanded */
 .card.active .extra {
-  max-height: 200px;
+  max-height: 120px;
   opacity: 1;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
-/* Button */
+/* Download button */
 .download {
   display: inline-block;
-  margin-top: 10px;
+  margin-top: 8px;
   background: #007bff;
-  color: #fff;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  border: none;
-  cursor: pointer;
-}
-
-/* Disabled */
-.download.disabled {
-  background: #aaa;
-  cursor: not-allowed;
-}
-
-/* Progress container */
-.progressBox {
-  margin-top: 10px;
-  display: none;
-}
-
-/* Progress bar */
-.progressBar {
-  height: 6px;
-  width: 100%;
-  background: #ddd;
+  color: white;
+  padding: 7px 12px;
   border-radius: 6px;
-  overflow: hidden;
-}
-
-.progressFill {
-  height: 100%;
-  width: 0%;
-  background: #007bff;
-  transition: width 0.2s linear;
-}
-
-/* Percent */
-.progressText {
-  font-size: 12px;
-  margin-top: 4px;
-  color: #555;
+  text-decoration: none;
+  font-size: 13px;
 }
 
 /* Skeleton */
 .skeleton {
-  height: 65px;
-  border-radius: 14px;
-  margin-bottom: 12px;
+  height: 60px;
+  border-radius: 12px;
+  margin-bottom: 10px;
   background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
   background-size: 200% 100%;
   animation: loading 1.2s infinite;
@@ -145,35 +117,47 @@ body {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Hide animation */
+.hidden {
+  display: none;
+}
 </style>
 </head>
 
 <body>
 
+<!-- SEARCH BAR -->
 <div class="searchBox">
-  <input type="text" id="search" placeholder="Search papers...">
+  <input type="text" id="search" placeholder="Search papers... (e.g Biology, 2020, PP1)">
 </div>
 
-<div class="container">
-  <div id="list">
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
-  </div>
+<div class="container" id="list">
+
+  <!-- Skeleton -->
+  <div class="skeleton"></div>
+  <div class="skeleton"></div>
+  <div class="skeleton"></div>
+
 </div>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycby1jaT2wrx1kjQYMh3RGsmckRijz1iAD7MUXcy8OI_nybbEaHdpbWOgU4vZkri9W29FTA/exec";
 
-let allData = [];
 let openCard = null;
+let allData = [];
 
+// Fetch data
 fetch(API)
   .then(res => res.json())
   .then(data => {
+
     allData = data;
+
     render(data);
   });
 
+// Render function
 function render(data) {
   const list = document.getElementById("list");
   list.innerHTML = "";
@@ -191,74 +175,16 @@ function render(data) {
 
       <div class="extra">
         <div>📦 Size: ${item.size}</div>
-
-        <button class="download">Download</button>
-
-        <div class="progressBox">
-          <div class="progressBar">
-            <div class="progressFill"></div>
-          </div>
-          <div class="progressText">0%</div>
-        </div>
+        <a class="download" href="${item.download}">Download</a>
       </div>
     `;
 
-    const btn = card.querySelector(".download");
-    const progressBox = card.querySelector(".progressBox");
-    const progressFill = card.querySelector(".progressFill");
-    const progressText = card.querySelector(".progressText");
+    card.onclick = () => {
 
-    btn.onclick = async (e) => {
-      e.stopPropagation();
-
-      btn.classList.add("disabled");
-      btn.innerText = "Downloading...";
-      progressBox.style.display = "block";
-
-      try {
-        const response = await fetch(item.download);
-        const reader = response.body.getReader();
-        const contentLength = +response.headers.get('Content-Length');
-
-        let received = 0;
-        let chunks = [];
-
-        while(true) {
-          const {done, value} = await reader.read();
-          if(done) break;
-
-          chunks.push(value);
-          received += value.length;
-
-          if (contentLength) {
-            let percent = Math.round((received / contentLength) * 100);
-            progressFill.style.width = percent + "%";
-            progressText.innerText = percent + "%";
-          }
-        }
-
-        const blob = new Blob(chunks);
-        const url = window.URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = item.title + ".pdf";
-        a.click();
-
-        btn.innerText = "Open";
-        btn.classList.remove("disabled");
-
-      } catch (err) {
-        btn.innerText = "Retry";
-        btn.classList.remove("disabled");
-        progressText.innerText = "Failed";
-      }
-    };
-
-    card.querySelector(".top").onclick = () => {
       if (openCard && openCard !== card) {
         openCard.classList.remove("active");
       }
+
       card.classList.toggle("active");
       openCard = card.classList.contains("active") ? card : null;
     };
@@ -267,7 +193,7 @@ function render(data) {
   });
 }
 
-/* Search */
+// Search filter (live)
 document.getElementById("search").addEventListener("input", function(e) {
   const value = e.target.value.toLowerCase();
 
